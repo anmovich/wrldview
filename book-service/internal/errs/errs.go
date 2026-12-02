@@ -10,4 +10,6 @@ var (
 
 	ErrNoID       = errors.New("No id in base")
 	ErrNoRowsFind = errors.New("No rows find")
+
+	ErrNoCover = errors.New("no cover find")
 )

@@ -5,7 +5,7 @@ import (
 	"io"
 	"log/slog"
 
-	"github.com/anmovich/wrldview/models"
+	"github.com/anmovich/wrldview/internal/models"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/s3"

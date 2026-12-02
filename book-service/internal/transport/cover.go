@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/anmovich/wrldview/internal/errs"
 	"github.com/gin-gonic/gin"
 )
 
@@ -25,7 +26,7 @@ func (h Handler) UploadCover(c *gin.Context) {
 		slog.Error(err.Error())
 		return
 	}
-	if fileHeader.Size < maxFileSize {
+	if fileHeader.Size > maxFileSize {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"err": "size need to be < 5MiB",
 		})
@@ -62,6 +63,13 @@ func (h Handler) GETCover(c *gin.Context) {
 	}
 	cover, err := h.serv.GetCover(id)
 	if err != nil {
+		if err == errs.ErrNoCover {
+			slog.Error(errs.ErrNoCover.Error())
+			c.JSON(http.StatusBadRequest, gin.H{
+				"err": errs.ErrNoCover.Error(),
+			})
+			return
+		}
 		slog.Error(err.Error())
 		c.JSON(http.StatusInternalServerError, gin.H{})
 		return
@@ -84,8 +92,10 @@ func (h Handler) DeleteCover(c *gin.Context) {
 		return
 	}
 	err = h.serv.DeleteCover(id)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{})
+	if err == errs.ErrNoCover {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"err": errs.ErrNoCover.Error(),
+		})
 		return
 	}
 	c.JSON(http.StatusAccepted, gin.H{})

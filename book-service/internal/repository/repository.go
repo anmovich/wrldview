@@ -3,7 +3,7 @@ package repository
 import (
 	"context"
 
-	"github.com/anmovich/wrldview/models"
+	"github.com/anmovich/wrldview/internal/models"
 )
 
 type Book interface {

@@ -8,8 +8,9 @@ import (
 	"mime"
 	"net/http"
 
+	"github.com/anmovich/wrldview/internal/errs"
+	"github.com/anmovich/wrldview/internal/models"
 	"github.com/anmovich/wrldview/internal/validator"
-	"github.com/anmovich/wrldview/models"
 	"github.com/google/uuid"
 )
 
@@ -68,7 +69,7 @@ func (s Service) GetCover(bookId int) (*models.CoverS3, error) {
 	object, err := s.storage.Download(context.Background(), cover)
 	if err != nil {
 		slog.Error(err.Error())
-		return nil, err
+		return nil, errs.ErrNoCover
 	}
 	return object, nil
 }
@@ -82,7 +83,7 @@ func (s Service) DeleteCover(bookId int) error {
 	err = s.Repo.DeleteCover(context.Background(), bookId)
 	if err != nil {
 		slog.Error(err.Error())
-		return err
+		return errs.ErrNoCover
 	}
 	err = s.storage.Delete(context.Background(), cover)
 	if err != nil {

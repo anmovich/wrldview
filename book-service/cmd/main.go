@@ -27,15 +27,13 @@ func main() {
 
 	//Init repository
 	repository := postgres.New(context.Background())
-
 	//Init service
 	service := service.New(*repository, storage)
 
 	//Init handlers
 	handler := transport.New(*service)
-
 	//Init server and run
+
 	server := transport.NewServer(handler)
 	server.Run()
-
 }

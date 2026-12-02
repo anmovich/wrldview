@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/anmovich/wrldview/internal/models"
 	"github.com/anmovich/wrldview/internal/validator"
-	"github.com/anmovich/wrldview/models"
 	"github.com/gin-gonic/gin"
 )
 
@@ -29,6 +29,7 @@ func (h Handler) NewBook(c *gin.Context) {
 	id, err := h.serv.NewBook(book)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{})
+		return
 	}
 	c.JSON(http.StatusCreated, gin.H{
 		"ID": id,

@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/anmovich/wrldview/internal/errs"
-	"github.com/anmovich/wrldview/models"
+	"github.com/anmovich/wrldview/internal/models"
 	"github.com/stretchr/testify/require"
 )
 

@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/anmovich/wrldview/models"
+	"github.com/anmovich/wrldview/internal/models"
 	"github.com/jackc/pgx/v5"
 )
 

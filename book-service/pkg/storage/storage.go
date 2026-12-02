@@ -4,7 +4,7 @@ import (
 	"context"
 	"io"
 
-	"github.com/anmovich/wrldview/models"
+	"github.com/anmovich/wrldview/internal/models"
 )
 
 type Storage interface {

@@ -1,4 +1,27 @@
 services:
+
+  app:
+    build:
+      context: ../book-service
+    restart: always
+    volumes:
+      - ../book-service/:/app
+    ports:
+      - 6767:6767
+    depends_on:
+      - db
+      - garage
+  db:
+    image: postgres
+    restart: always
+    environment:
+      POSTGRES_USER: anme
+      POSTGRES_PASSWORD: 1234
+    ports:
+      - 5432:5432
+    volumes:
+      - db:/var/lib/postgresql
+  
   garage:
     image: dxflrs/garage:v2.0.0
     volumes:
@@ -25,3 +48,6 @@ services:
     environment:
       API_BASE_URL: http://garage:3903
       S3_ENDPOINT_URL: http://garage:3900
+
+volumes:
+  db:

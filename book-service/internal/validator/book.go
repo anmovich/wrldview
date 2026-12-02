@@ -4,7 +4,7 @@ import (
 	"errors"
 
 	"github.com/anmovich/wrldview/internal/errs"
-	"github.com/anmovich/wrldview/models"
+	"github.com/anmovich/wrldview/internal/models"
 )
 
 func BookValidate(book models.Book) error {

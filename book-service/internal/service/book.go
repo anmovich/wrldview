@@ -6,8 +6,8 @@ import (
 	"log/slog"
 
 	"github.com/anmovich/wrldview/internal/errs"
+	"github.com/anmovich/wrldview/internal/models"
 	"github.com/anmovich/wrldview/internal/validator"
-	"github.com/anmovich/wrldview/models"
 )
 
 func (s Service) NewBook(book models.Book) (int, error) {

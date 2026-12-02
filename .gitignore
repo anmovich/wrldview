@@ -1,3 +1,3 @@
-.env
-loger/logs/log.txt
+book-service/.env
+book-service/loger/logs/log.txt
 deploy/garage/garage.toml
