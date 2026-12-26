@@ -26,7 +26,11 @@ func (h Handler) NewBook(c *gin.Context) {
 		return
 	}
 
-	id, err := h.serv.NewBook(book)
+	token, err := getToken(c)
+	if err != nil {
+		return
+	}
+	id, err := h.serv.NewBook(book, token)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{})
 		return
@@ -71,12 +75,12 @@ func (h Handler) PATCHBook(c *gin.Context) {
 }
 
 func (h Handler) GetBook(c *gin.Context) {
-	id, err := strconv.Atoi(c.Request.URL.Query().Get("id"))
-	if err != nil {
+	rawID := c.Param("bookID")
+	id, err := strconv.Atoi(rawID)
+	if err != nil || id <= 0 {
 		c.JSON(http.StatusBadRequest, gin.H{
-			"err": "no id",
+			"err": "bad id",
 		})
-		return
 	}
 	book, err := h.serv.GetBook(id)
 	if err != nil {
@@ -87,4 +91,32 @@ func (h Handler) GetBook(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusAccepted, book)
+}
+
+func (h Handler) DeleteBook(c *gin.Context) {
+	idstring := c.Request.URL.Query().Get("id")
+	id, err := strconv.Atoi(idstring)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"err": "bad id",
+		})
+	}
+
+	err = h.serv.DeleteBook(id)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"err": "no id in base",
+		})
+	}
+
+}
+
+func getToken(c *gin.Context) (string, error) {
+	token, err := c.Cookie("Authorization")
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{})
+		slog.Info(err.Error())
+		return "", err
+	}
+	return token, err
 }

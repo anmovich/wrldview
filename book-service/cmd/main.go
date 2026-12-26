@@ -2,37 +2,45 @@ package main
 
 import (
 	"context"
+	"log"
 	"log/slog"
 	"os"
 
 	"github.com/anmovich/wrldview/internal/repository/postgres"
 	"github.com/anmovich/wrldview/internal/service"
 	"github.com/anmovich/wrldview/internal/transport"
+	grpcpb "github.com/anmovich/wrldview/internal/transport/grpc"
 	"github.com/anmovich/wrldview/pkg/config"
 	"github.com/anmovich/wrldview/pkg/loger"
 	"github.com/anmovich/wrldview/pkg/storage/garage"
 )
 
 func main() {
-	//Init .env
+	// Init .env
 	config.InitConfig()
 	slog.Info("config init")
 
-	//Init loger
+	// Init loger
 	loger.New()
 	slog.Info("logger init")
 
-	//Init file storage
+	// Init grpc
+	rpc, err := grpcpb.NewGRPC("auth:6969")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// Init file storage
 	storage := garage.NewGarage(os.Getenv("GARAGELINK"), os.Getenv("ACCESSEDKEYGARAGE"), os.Getenv("SECRETKEYGARAGE"), "bookcover")
 
-	//Init repository
+	// Init repository
 	repository := postgres.New(context.Background())
-	//Init service
-	service := service.New(*repository, storage)
+	// Init service
+	service := service.New(*repository, storage, rpc)
 
-	//Init handlers
+	// Init handlers
 	handler := transport.New(*service)
-	//Init server and run
+	// Init server and run
 
 	server := transport.NewServer(handler)
 	server.Run()

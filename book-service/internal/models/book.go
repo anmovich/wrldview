@@ -1,13 +1,18 @@
+// Package models have all struct on service
 package models
 
-import "io"
+import (
+	"io"
+	"time"
+)
 
 type Book struct {
-	ID     int     `json:"id"`
-	Title  string  `json:"title"`
-	Author string  `json:"author"`
-	Pages  int     `json:"pages"`
-	Cover  *string `json:"cover"`
+	ID     int       `json:"id"`
+	Title  string    `json:"title"`
+	Author string    `json:"author"`
+	Pages  int       `json:"pages"`
+	Start  time.Time `json:"start_reading"`
+	Cover  *string   `json:"cover"`
 }
 
 func NewBook(title string, author string, pages int) *Book {

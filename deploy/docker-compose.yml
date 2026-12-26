@@ -11,6 +11,21 @@ services:
     depends_on:
       - db
       - garage
+      - auth
+  
+  auth:
+    build:
+      context:
+        ../authorization-service
+    volumes:
+      - ../authorization-service/:/auth-service/
+    restart: always
+    ports:
+     - 5555:5555
+     - 6969:6969
+    depends_on:
+      - db
+
   db:
     image: postgres
     restart: always

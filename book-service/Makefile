@@ -6,7 +6,7 @@ test:
 	go test -v -race ./...
 
 migrate_up:
-	migrate -path ./schema -database "postgres://anme:1234@db:5432/postgres?sslmode=disable" up
+	migrate -path ./schema -database "postgres://anme:1234@localhost:5432/postgres?x-migrations-table=migrations_service_a&sslmode=disable" up
 
 migrate_down:
-	migrate -path ./schema -database "postgres://anme:1234@db:5432/postgres?sslmode=disable" down
+	migrate -path ./schema -database "postgres://anme:1234@localhost:5432/postgres?x-migrations-table=migrations_service_a&sslmode=disable" down

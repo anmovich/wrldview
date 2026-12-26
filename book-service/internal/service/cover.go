@@ -44,7 +44,16 @@ func (s Service) UploadCover(body io.ReadSeeker, bookId int) error {
 	nameUUID := uuid.New()
 	name := nameUUID.String() + ext[0]
 	slog.Info(name)
-	//Upload to storage
+	//Get name from database
+	oldName, err := s.Repo.GETCover(bookId)
+	if err == nil {
+		slog.Info(oldName)
+		err = s.Repo.DeleteCover(context.Background(), bookId)
+		if err != nil {
+			slog.Error(err.Error())
+		}
+		err = s.storage.Delete(context.Background(), oldName)
+	}
 	err = s.storage.Upload(context.Background(), name, body, contentType)
 	if err != nil {
 		slog.Error(err.Error())

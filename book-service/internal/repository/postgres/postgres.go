@@ -1,3 +1,4 @@
+// Package postgres privided functions for use postgres db
 package postgres
 
 import (
@@ -6,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/anmovich/wrldview/internal/models"
@@ -38,13 +40,13 @@ func NewTest() *Postgres {
 	return &Postgres{}
 }
 
-func (r Postgres) NewBook(book models.Book) (int, error) {
-	sqlreq := `INSERT INTO books(title, author, pages) VALUES ($1, $2, $3) RETURNING id;`
+func (r Postgres) NewBook(book models.Book, userID int) (int, error) {
+	sqlreq := `INSERT INTO books(title, author, pages, start_time, user_id) VALUES ($1, $2, $3, $4, $5) RETURNING id;`
 	var id int
-	row := r.Conn.QueryRow(r.ctx, sqlreq, book.Title, book.Author, book.Pages)
+	row := r.Conn.QueryRow(r.ctx, sqlreq, book.Title, book.Author, book.Pages, book.Start, strconv.Itoa(int(userID)))
 	if err := row.Scan(&id); err == pgx.ErrNoRows {
 		slog.Error(err.Error())
-		return 0, errors.New("Error while add new book")
+		return 0, errors.New("error while add new book")
 	}
 	slog.Info("succes add new book")
 	return id, nil
@@ -54,19 +56,18 @@ func (r Postgres) CheckID(id int) error {
 	sqlreq := `SELECT id FROM books WHERE id = $1`
 	row := r.Conn.QueryRow(r.ctx, sqlreq, id)
 
-	var queryId int
-	err := row.Scan(&queryId)
+	var queryID int
+	err := row.Scan(&queryID)
 	if err != nil {
 		return err
 	}
 
-	fmt.Println(queryId)
+	fmt.Println(queryID)
 
-	if queryId != id {
-		return errors.New("Smth wrong")
+	if queryID != id {
+		return errors.New("smth wrong")
 	}
 	return nil
-
 }
 
 func (r Postgres) PatchBook(book models.UpdateBook, id int) error {
@@ -99,7 +100,7 @@ func (r Postgres) PatchBook(book models.UpdateBook, id int) error {
 	}
 
 	if len(args) == 0 {
-		return errors.New("No any fields to update")
+		return errors.New("no any fields to update")
 	}
 
 	query = strings.TrimSuffix(query, ", ")
@@ -113,16 +114,16 @@ func (r Postgres) PatchBook(book models.UpdateBook, id int) error {
 		return err
 	}
 	if tag.RowsAffected() == 0 {
-		return errors.New("No rows find")
+		return errors.New("no rows find")
 	}
 
 	return nil
 }
 
-func (r Postgres) GetBook(ctx context.Context, bookId int) (*models.Book, error) {
+func (r Postgres) GetBook(ctx context.Context, bookID int) (*models.Book, error) {
 	query := `SELECT id, title, author, pages, cover FROM books WHERE id=$1`
 	var book models.Book
-	if err := r.Conn.QueryRow(ctx, query, bookId).Scan(
+	if err := r.Conn.QueryRow(ctx, query, bookID).Scan(
 		&book.ID,
 		&book.Title,
 		&book.Author,
@@ -132,13 +133,21 @@ func (r Postgres) GetBook(ctx context.Context, bookId int) (*models.Book, error)
 		return nil, err
 	}
 	return &book, nil
-
 }
 
-func (r Postgres) GETCover(bookId int) (string, error) {
+func (r Postgres) DeleteBook(ctx context.Context, bookID int) error {
+	query := `DELETE FROM public.books WHERE id=$1`
+	_, err := r.Conn.Exec(ctx, query, bookID)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func (r Postgres) GETCover(bookID int) (string, error) {
 	query := `SELECT cover FROM public.books WHERE id=$1`
 	var cover string
-	link := r.Conn.QueryRow(r.ctx, query, bookId)
+	link := r.Conn.QueryRow(r.ctx, query, bookID)
 	if err := link.Scan(&cover); err != nil {
 		slog.Error(err.Error())
 		return "", err
@@ -146,10 +155,9 @@ func (r Postgres) GETCover(bookId int) (string, error) {
 	return cover, nil
 }
 
-func (r Postgres) DeleteCover(ctx context.Context, bookId int) error {
-
+func (r Postgres) DeleteCover(ctx context.Context, bookID int) error {
 	query := `UPDATE books SET cover = NULL WHERE id=$1`
-	if _, err := r.Conn.Exec(ctx, query, bookId); err != nil {
+	if _, err := r.Conn.Exec(ctx, query, bookID); err != nil {
 		slog.Error(err.Error())
 		return err
 	}

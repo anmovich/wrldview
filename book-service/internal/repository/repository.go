@@ -1,3 +1,4 @@
+// Package repository provided interfaces for db
 package repository
 
 import (
@@ -7,15 +8,16 @@ import (
 )
 
 type Book interface {
-	NewBook(book models.Book) (int, error)
+	NewBook(book models.Book, userID int) (int, error)
 	CheckID(id int) error
 	PatchBook(book models.UpdateBook, id int) error
-	GetBook(ctx context.Context, bookId int) (*models.Book, error)
+	GetBook(ctx context.Context, bookID int) (*models.Book, error)
+	DeleteBook(ctx context.Context, bookID int) error
 }
 
 type Cover interface {
-	GETCover(bookId int) (string, error)
-	DeleteCover(ctx context.Context, bookId int) error
+	GETCover(bookID int) (string, error)
+	DeleteCover(ctx context.Context, bookID int) error
 }
 
 type Repository interface {
