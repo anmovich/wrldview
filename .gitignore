@@ -1,3 +1,4 @@
 book-service/.env
 book-service/loger/logs/log.txt
 deploy/garage/garage.toml
+authorization-service/.env
