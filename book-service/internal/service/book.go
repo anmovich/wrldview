@@ -1,3 +1,4 @@
+// Package service for internal logic
 package service
 
 import (

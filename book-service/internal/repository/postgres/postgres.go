@@ -121,7 +121,8 @@ func (r Postgres) PatchBook(book models.UpdateBook, id int) error {
 }
 
 func (r Postgres) GetBook(ctx context.Context, bookID int) (*models.Book, error) {
-	query := `SELECT id, title, author, pages, cover FROM books WHERE id=$1`
+	query := `SELECT id, title, author, pages, cover FROM public.books WHERE id=$1`
+	slog.Info("book id: " + strconv.Itoa(bookID))
 	var book models.Book
 	if err := r.Conn.QueryRow(ctx, query, bookID).Scan(
 		&book.ID,
