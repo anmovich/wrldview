@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"os"
 
+	"github.com/anmovich/wrldview/internal/middleware"
 	"github.com/anmovich/wrldview/internal/repository/postgres"
 	"github.com/anmovich/wrldview/internal/service"
 	"github.com/anmovich/wrldview/internal/transport"
@@ -29,7 +30,8 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-
+	// Init middleware
+	mw := middleware.New(rpc)
 	// Init file storage
 	storage := garage.NewGarage(os.Getenv("GARAGELINK"), os.Getenv("ACCESSEDKEYGARAGE"), os.Getenv("SECRETKEYGARAGE"), "bookcover")
 
@@ -42,6 +44,6 @@ func main() {
 	handler := transport.New(*service)
 	// Init server and run
 
-	server := transport.NewServer(handler)
+	server := transport.NewServer(handler, mw)
 	server.Run()
 }

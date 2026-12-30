@@ -9,6 +9,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/anmovich/wrldview/internal/middleware"
 	"github.com/anmovich/wrldview/pkg/shutdown"
 	"github.com/gin-gonic/gin"
 )
@@ -16,12 +17,14 @@ import (
 type Server struct {
 	Port string
 	h    *Handler
+	mw   middleware.Middleware
 }
 
-func NewServer(h *Handler) Server {
+func NewServer(h *Handler, mw middleware.Middleware) Server {
 	return Server{
 		Port: fmt.Sprintf(":%s", os.Getenv("PORT")),
 		h:    h,
+		mw:   mw,
 	}
 }
 
@@ -59,14 +62,14 @@ func (s Server) Setup() *gin.Engine {
 
 	book := router.Group("/book")
 	{
-		book.POST("/", s.h.NewBook)
-		book.PATCH("/", s.h.PATCHBook)
-		book.GET("/", s.h.GetBook)
-		book.GET("/:bookID", s.h.GetBook)
-		book.DELETE("/", s.h.DeleteBook)
-		book.POST("/cover", s.h.UploadCover)
-		book.GET("/cover", s.h.GETCover)
-		book.DELETE("/cover", s.h.DeleteCover)
+		book.POST("/", s.mw.AuthMiddleware, s.h.NewBook)
+		book.PATCH("/", s.mw.AuthMiddleware, s.h.PATCHBook)
+		book.GET("/", s.mw.AuthMiddleware, s.h.GetBook)
+		book.GET("/:bookID", s.mw.AuthMiddleware, s.h.GetBook)
+		book.DELETE("/", s.mw.AuthMiddleware, s.h.DeleteBook)
+		book.POST("/cover", s.mw.AuthMiddleware, s.h.UploadCover)
+		book.GET("/cover", s.mw.AuthMiddleware, s.h.GETCover)
+		book.DELETE("/cover", s.mw.AuthMiddleware, s.h.DeleteCover)
 	}
 
 	return router

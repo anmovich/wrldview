@@ -5,12 +5,13 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/anmovich/wrldview/internal/middleware"
 	"github.com/anmovich/wrldview/internal/repository/postgres"
 	"github.com/anmovich/wrldview/internal/service"
 	"github.com/stretchr/testify/assert"
 )
 
-var s Server = NewServer(New(*service.NewTest(*postgres.NewTest())))
+var s Server = NewServer(New(*service.NewTest(*postgres.NewTest())), middleware.Middleware{})
 
 func TestAPI_Ping(t *testing.T) {
 	router := s.Setup()
