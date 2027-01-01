@@ -3,10 +3,10 @@ package middleware
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
 	"time"
 
-	"github.com/anmovich/wrldview/internal/transport"
 	grpcpb "github.com/anmovich/wrldview/internal/transport/grpc"
 	"github.com/gin-gonic/gin"
 )
@@ -15,8 +15,14 @@ type Middleware struct {
 	rpc grpcpb.AuthRPC
 }
 
+func New(rpc grpcpb.AuthRPC) Middleware {
+	return Middleware{
+		rpc: rpc,
+	}
+}
+
 func (m Middleware) AuthMiddleware(c *gin.Context) {
-	token, err := transport.GetToken(c)
+	token, err := GetToken(c)
 	if err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{})
 		return
@@ -30,4 +36,14 @@ func (m Middleware) AuthMiddleware(c *gin.Context) {
 	}
 	c.Set("userID", credentials.Id)
 	c.Next()
+}
+
+func GetToken(c *gin.Context) (string, error) {
+	token, err := c.Cookie("Authorization")
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{})
+		slog.Info(err.Error())
+		return "", err
+	}
+	return token, err
 }
