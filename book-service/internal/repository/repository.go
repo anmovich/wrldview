@@ -10,7 +10,7 @@ import (
 type Book interface {
 	NewBook(book models.Book, userID int) (int, error)
 	CheckID(id int) error
-	PatchBook(book models.UpdateBook, id int) error
+	PatchBook(book models.UpdateBook, id int, userID int) error
 	GetBook(ctx context.Context, bookID int) (*models.Book, error)
 	DeleteBook(ctx context.Context, bookID int) error
 }

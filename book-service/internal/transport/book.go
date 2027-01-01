@@ -53,6 +53,8 @@ func (h Handler) PATCHBook(c *gin.Context) {
 		return
 	}
 
+	userID, _ := c.MustGet("userID").(int)
+
 	var book models.UpdateBook
 
 	err = json.NewDecoder(c.Request.Body).Decode(&book)
@@ -62,7 +64,7 @@ func (h Handler) PATCHBook(c *gin.Context) {
 		return
 	}
 
-	err = h.serv.PatchBook(book, id)
+	err = h.serv.PatchBook(book, id, userID)
 	if err != nil {
 		slog.Error(err.Error())
 		c.JSON(http.StatusInternalServerError, gin.H{})

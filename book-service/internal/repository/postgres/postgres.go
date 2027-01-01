@@ -70,7 +70,7 @@ func (r Postgres) CheckID(id int) error {
 	return nil
 }
 
-func (r Postgres) PatchBook(book models.UpdateBook, id int) error {
+func (r Postgres) PatchBook(book models.UpdateBook, id int, userID int) error {
 	query := `UPDATE books SET `
 
 	counter := 1
@@ -105,10 +105,11 @@ func (r Postgres) PatchBook(book models.UpdateBook, id int) error {
 
 	query = strings.TrimSuffix(query, ", ")
 
-	query += fmt.Sprintf(" WHERE id = $%d", counter)
+	query += fmt.Sprintf(" WHERE id = $%d AND user_id = $%d", counter, counter+1)
 
 	slog.Info(query)
 	args = append(args, id)
+	args = append(args, strconv.Itoa(userID))
 	tag, err := r.Conn.Exec(r.ctx, query, args...)
 	if err != nil {
 		return err
