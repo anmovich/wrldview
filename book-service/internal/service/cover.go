@@ -14,8 +14,8 @@ import (
 	"github.com/google/uuid"
 )
 
-func (s Service) UploadCover(body io.ReadSeeker, bookId int) error {
-	//Create buffer for reader
+func (s Service) UploadCover(body io.ReadSeeker, bookId int, userID int) error {
+	// Create buffer for reader
 	buffer := make([]byte, 512)
 	n, err := body.Read(buffer)
 	if err != nil {
@@ -23,28 +23,28 @@ func (s Service) UploadCover(body io.ReadSeeker, bookId int) error {
 		return err
 	}
 
-	//Detect content type
+	// Detect content type
 	contentType := http.DetectContentType(buffer[:n])
 	if _, err := body.Seek(0, io.SeekStart); err != nil {
 		return err
 	}
 	slog.Info(contentType)
-	//Validate content type
+	// Validate content type
 	err = validator.ValidateContentType(contentType)
 	if err != nil {
 		slog.Error(err.Error())
 		return err
 	}
-	//Create file extention
+	// Create file extention
 	ext, err := mime.ExtensionsByType(contentType)
 	if err != nil || len(ext) == 0 {
 		return errors.New("unknown file extension")
 	}
-	//Create filename
+	// Create filename
 	nameUUID := uuid.New()
 	name := nameUUID.String() + ext[0]
 	slog.Info(name)
-	//Get name from database
+	// Get name from database
 	oldName, err := s.Repo.GETCover(bookId)
 	if err == nil {
 		slog.Info(oldName)
@@ -59,22 +59,22 @@ func (s Service) UploadCover(body io.ReadSeeker, bookId int) error {
 		slog.Error(err.Error())
 		return err
 	}
-	//Upload to repository
+	// Upload to repository
 	book := models.UpdateBook{
 		Cover: &name,
 	}
-	s.Repo.PatchBook(book, bookId)
+	s.Repo.PatchBook(book, bookId, userID)
 	return nil
 }
 
 func (s Service) GetCover(bookId int) (*models.CoverS3, error) {
-	//Get cover name from repository
+	// Get cover name from repository
 	cover, err := s.Repo.GETCover(bookId)
 	if err != nil {
 		return nil, err
 	}
 
-	//Get item from s3
+	// Get item from s3
 	object, err := s.storage.Download(context.Background(), cover)
 	if err != nil {
 		slog.Error(err.Error())

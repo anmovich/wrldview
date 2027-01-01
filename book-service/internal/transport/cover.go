@@ -14,6 +14,7 @@ const maxFileSize = 5 * 1024 * 1024
 
 func (h Handler) UploadCover(c *gin.Context) {
 	id, err := strconv.Atoi(c.Request.URL.Query().Get("id"))
+	userID, _ := c.MustGet("userID").(int)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"err": "No id",
@@ -34,7 +35,7 @@ func (h Handler) UploadCover(c *gin.Context) {
 	}
 	if fileHeader == nil {
 		c.JSON(http.StatusBadRequest, gin.H{})
-		slog.Error(errors.New("File header nil").Error())
+		slog.Error(errors.New("file header nil").Error())
 		return
 	}
 	file, err := fileHeader.Open()
@@ -43,7 +44,7 @@ func (h Handler) UploadCover(c *gin.Context) {
 		slog.Error(err.Error())
 		return
 	}
-	err = h.serv.UploadCover(file, id)
+	err = h.serv.UploadCover(file, id, userID)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"err": "Unsupported type",

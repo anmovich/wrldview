@@ -29,7 +29,7 @@ func (s Service) NewBook(book models.Book, token string) (int, error) {
 	return id, nil
 }
 
-func (s Service) PatchBook(book models.UpdateBook, id int) error {
+func (s Service) PatchBook(book models.UpdateBook, id int, userID int) error {
 	err := validator.IdValidate(id)
 	if err != nil {
 		slog.Error(err.Error())
@@ -41,7 +41,7 @@ func (s Service) PatchBook(book models.UpdateBook, id int) error {
 		return errs.ErrNoID
 	}
 
-	err = s.Repo.PatchBook(book, id)
+	err = s.Repo.PatchBook(book, id, userID)
 	if err != nil {
 		slog.Error(err.Error())
 		return errs.ErrNoRowsFind

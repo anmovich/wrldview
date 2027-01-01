@@ -34,7 +34,7 @@ func (m Middleware) AuthMiddleware(c *gin.Context) {
 		c.JSON(http.StatusUnauthorized, gin.H{})
 		return
 	}
-	c.Set("userID", credentials.Id)
+	c.Set("userID", int(credentials.Id))
 	c.Next()
 }
 
